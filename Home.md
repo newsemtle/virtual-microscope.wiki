@@ -1,1 +1,1 @@
-Welcome to the virtual-microscope wiki!
+인제의대 가상현미경 홈페이지 개발에 관한 정보들이 정리되어있는 문서입니다. 
