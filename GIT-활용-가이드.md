@@ -36,8 +36,9 @@ git을 활용해 로컬 디렉토리에 remote repository를 clone 합니다.
 
 ### 3. 개발 후 `dev`로 merge
 
-개발이 완료되면 `dev`로 pull request를 생성해 merge 요청을 보냅니다.  
-pull request를 생성할 때는 항상 reviewer를 지정해야 하며 1인 이상의 승인이 있을 시 merge 가능합니다.
+개발이 완료되면 `dev`로 pull request를 생성해 merge 요청을 보냅니다.
+pull request를 생성할 때는 항상 reviewer를 지정해야 하며 1인 이상의 승인이 있을 시 merge 가능합니다.  
+conflict가 발생하면 dev를 자신의 branch로 merge하여 충돌을 해결하거나 reviewer가 github에서 충돌을 해결합니다.
 
 ### 4. 배포 준비 되면 `dev`에서 `main`으로 merge
 
