@@ -109,7 +109,7 @@ docker compose restart
 ### !Tip
 
 - `stop`, `start`, `restart` 뒤에 서비스 이름을 붙이면 특정 서버만 조정할 수 있습니다.
-- 서버의 파일 내용을 변경한 경우, 변경사항을 적용하기 위해 django 서비스를 재시작 해야할 수 있습니다.
+- 서버의 파일 내용을 변경한 경우, 변경사항을 적용하기 위해 django 서비스를 재시작 해야합니다.
     - `docker compose restart django`
 - static 파일을 변경한 경우, collectstatic을 실행해야 적용됩니다.
     - `docker compose exec django python manage.py collectstatic --noinput`
