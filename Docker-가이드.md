@@ -2,9 +2,6 @@
 
 - 직접 서버를 구축하는 방법은 [[여기로|서버-설정-가이드]]
 
-- 현재는 `django/daphne`, `celery`, `postgresql`, `redis`, `rabbitmq`만 포함한 개발용 서버를 구축해줍니다.
-- `NGINX`와 연결, 및 보안 설정이 되어 있지 않으므로 배포용으로 사용할 수 없습니다.
-
 ## Docker 설치
 
 Docker Engine, Compose 2가지를 설치해야 합니다.  
@@ -29,14 +26,21 @@ docker 그룹이 없어 추가가 안되는 경우, 아래의 docker 명령어 �
 
 ### 2. `.env` 생성 및 설정
 
-프로젝트 root에 있는 `.env.dist` 파일을 참고하여 환경변수를 작성합니다.
+프로젝트 root에 `.env` 파일을 생성합니다.
 
 [[직접 서버를 설정|서버-설정-가이드]]하는 경우와 파일을 공유하며, 설정값에는 조금 차이가 있습니다.
 
 ```dotenv
+NGINX_SERVER_NAME=localhost
+NGINX_HTTP_PORT=80
+NGINX_HTTPS_PORT=443
+
+DJANGO_HOST=django
+DJANGO_PORT=8000
 DJANGO_SETTINGS_MODULE=config.settings.docker
 DJANGO_SECRET_KEY='<secret_key>'
 DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+DJANGO_CSRF_TRUSTED_ORIGINS="https://localhost,https://127.0.0.1"
 
 POSTGRES_HOST=postgresql
 POSTGRES_PORT=5432
@@ -54,7 +58,7 @@ RABBITMQ_PASSWORD=guest
 ```
 
 - `DJANGO_SECRET_KEY`: 아래의 가이드를 따라 키를 생성해 넣어주시면 됩니다.
-- `DJANGO_ALLOWED_HOSTS`: 여러개를 포함할 시 `,`로 구분하여 적어주세요. `DEBUG = True`인 경우는 입력하지 않아도 됩니다.
+- `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`: 여러개를 포함할 시 `,`로 구분하여 적어주세요.
 - `*_HOST`: `docker-compose.yaml`에 정의된 서비스 이름이 들어가면 됩니다.
 - `*_PORT`: 위의 값은 기본값입니다. 값을 변경하시면 포트가 변경됩니다. (현재는 django를 제외한 다른 서버는 외부포트가 막혀있으므로, docker 내부 포트만 변경됩니다.)
 - `DB`, `USER`, `PASSWORD`: 설정하고자 하는 값을 입력해주시면 됩니다.
@@ -68,12 +72,18 @@ RABBITMQ_PASSWORD=guest
 > print(get_random_secret_key())
 > ```
 
+### 3. NGINX SSL 연결을 위한 보안키 생성
+
+`nginx` 폴더 내부의 `ssl_create.sh`을 실행하여 보안 키를 생성합니다.
+
+보안키는 `certs` 폴더 안에 위치시키면 됩니다.
+
 ## 서버 구동
 
 ### 1. 서버 최초 실행
 
 ```bash
-cd server_project
+cd django
 docker compose build
 docker compose up -d
 
@@ -85,7 +95,7 @@ docker compose exec django python manage.py collectstatic --noinput
 docker compose exec django python manage.py createsuperuser
 ```
 
-static 파일들은 `staticfiles` 폴더로 모입니다.
+static 파일들은 `static` 폴더로 모입니다.
 
 ### 2. 서버 완전 종료
 
@@ -108,9 +118,8 @@ docker compose restart
 
 ### !Tip
 
-- `stop`, `start`, `restart` 뒤에 서비스 이름을 붙이면 특정 서버만 조정할 수 있습니다.
-- 서버의 파일 내용을 변경한 경우, 변경사항을 적용하기 위해 django 서비스를 재시작 해야합니다.
-    - `docker compose restart django`
+- `build`, `start` 등의 뒤에 서비스 이름을 붙이면 특정 컨테이너만 조정할 수 있습니다.
+- 서버의 파일 내용을 변경한 경우, 변경사항을 적용하기 위해 서비스를 재시작 해야합니다.
 - static 파일을 변경한 경우, collectstatic을 실행해야 적용됩니다.
     - `docker compose exec django python manage.py collectstatic --noinput`
 - docker를 초기화 하려면 `docker system prune -a -f --volumes`를 사용하세요.
