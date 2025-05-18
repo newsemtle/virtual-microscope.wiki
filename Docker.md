@@ -92,6 +92,8 @@ docker compose exec django python manage.py migrate
 
 docker compose exec django python manage.py collectstatic --noinput
 
+docker compose exec django python manage.py compilemessage
+
 docker compose exec django python manage.py createsuperuser
 ```
 
