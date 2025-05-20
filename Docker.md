@@ -80,29 +80,45 @@ RABBITMQ_PASSWORD=guest
 
 ## 서버 구동
 
+사용하고자 하는 설정파일을 아래와 같이 모든 명령어에 추가해주세요.
+
+`-f docker-compose.dev.yaml`
+
+```bash
+docker compose -f docker-compose.dev.yaml build
+```
+
 ### 1. 서버 최초 실행
 
 ```bash
 cd django
+
+# Start Docker
 docker compose build
 docker compose up -d
 
+# Migration
 docker compose exec django python manage.py makemigrations
 docker compose exec django python manage.py migrate
 
+# Static Files
 docker compose exec django python manage.py collectstatic --noinput
 
+# Translation
 docker compose exec django python manage.py compilemessage
 
+# Superuser
 docker compose exec django python manage.py createsuperuser
 ```
 
 static 파일들은 `static` 폴더로 모입니다.
 
-### 2. 서버 완전 종료
+### 2. 서버 완전 종료 및 재시작
 
 ```bash
 docker compose down
+
+docker compose up -d
 ```
 
 ### 3. 서버 시작/중단
